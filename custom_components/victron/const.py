@@ -7,7 +7,6 @@ from homeassistant.const import (
     LIGHT_LUX,
     PERCENTAGE,
     REVOLUTIONS_PER_MINUTE,
-    UnitOfDensity,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfEnergy,
@@ -16,12 +15,26 @@ from homeassistant.const import (
     UnitOfLength,
     UnitOfPower,
     UnitOfPressure,
-    UnitOfRatio,
     UnitOfSpeed,
     UnitOfTemperature,
     UnitOfTime,
     UnitOfVolume,
 )
+
+# UnitOfRatio / UnitOfDensity replaced the CONCENTRATION_* constants in newer
+# HA cores, which deprecate the old names. Older cores still within the
+# hacs.json minimum (2025.9) only have the old names, so importing the new
+# enums unconditionally makes the whole integration fail to load there.
+try:
+    from homeassistant.const import UnitOfDensity, UnitOfRatio
+
+    UNIT_PARTS_PER_MILLION = UnitOfRatio.PARTS_PER_MILLION
+    UNIT_MICROGRAMS_PER_CUBIC_METER = UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
+except ImportError:  # HA cores before UnitOfRatio/UnitOfDensity
+    from homeassistant.const import (
+        CONCENTRATION_MICROGRAMS_PER_CUBIC_METER as UNIT_MICROGRAMS_PER_CUBIC_METER,
+        CONCENTRATION_PARTS_PER_MILLION as UNIT_PARTS_PER_MILLION,
+    )
 
 
 class DeviceType(Enum):
@@ -2113,11 +2126,11 @@ temperature_registers = {
 }
 
 temperature_registers_2 = {
-    "temperature_co2": RegisterInfo(3309, UINT16, UnitOfRatio.PARTS_PER_MILLION, 1),
+    "temperature_co2": RegisterInfo(3309, UINT16, UNIT_PARTS_PER_MILLION, 1),
     "temperature_lux": RegisterInfo(3310, UINT32, LIGHT_LUX, 1),
     "temperature_nitrogen_oxides": RegisterInfo(3312, UINT16, "", 1),
     "temperature_particulate_matter": RegisterInfo(
-        3313, UINT16, UnitOfDensity.MICROGRAMS_PER_CUBIC_METER, 1
+        3313, UINT16, UNIT_MICROGRAMS_PER_CUBIC_METER, 1
     ),
     "temperature_volatile_organic_compounds": RegisterInfo(3314, UINT16, "", 1),
 }
