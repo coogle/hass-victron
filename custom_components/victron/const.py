@@ -4,11 +4,10 @@ from enum import Enum
 
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import (
-    CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
-    CONCENTRATION_PARTS_PER_MILLION,
     LIGHT_LUX,
     PERCENTAGE,
     REVOLUTIONS_PER_MINUTE,
+    UnitOfDensity,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfEnergy,
@@ -17,6 +16,7 @@ from homeassistant.const import (
     UnitOfLength,
     UnitOfPower,
     UnitOfPressure,
+    UnitOfRatio,
     UnitOfSpeed,
     UnitOfTemperature,
     UnitOfTime,
@@ -1343,6 +1343,13 @@ class generic_position(Enum):
     AC_INPUT_2 = 2
 
 
+class evcharger_position(Enum):
+    """EV charger position (register 3827: 0 = AC output, 1 = AC input)."""
+
+    AC_OUTPUT = 0
+    AC_INPUT = 1
+
+
 pvinverter_registers = {
     "pvinverter_position": RegisterInfo(
         register=1026, dataType=UINT16, entityType=TextReadEntityType(generic_position)
@@ -2106,11 +2113,11 @@ temperature_registers = {
 }
 
 temperature_registers_2 = {
-    "temperature_co2": RegisterInfo(3309, UINT16, CONCENTRATION_PARTS_PER_MILLION, 1),
+    "temperature_co2": RegisterInfo(3309, UINT16, UnitOfRatio.PARTS_PER_MILLION, 1),
     "temperature_lux": RegisterInfo(3310, UINT32, LIGHT_LUX, 1),
     "temperature_nitrogen_oxides": RegisterInfo(3312, UINT16, "", 1),
     "temperature_particulate_matter": RegisterInfo(
-        3313, UINT16, CONCENTRATION_MICROGRAMS_PER_CUBIC_METER, 1
+        3313, UINT16, UnitOfDensity.MICROGRAMS_PER_CUBIC_METER, 1
     ),
     "temperature_volatile_organic_compounds": RegisterInfo(3314, UINT16, "", 1),
 }
@@ -2327,7 +2334,9 @@ evcharger_registers = {
         register=3826, dataType=UINT16, entityType=SwitchWriteType()
     ),
     "evcharger_position": RegisterInfo(
-        register=3827, dataType=UINT16, entityType=TextReadEntityType(generic_position)
+        register=3827,
+        dataType=UINT16,
+        entityType=TextReadEntityType(evcharger_position),
     ),
 }
 
@@ -2638,7 +2647,7 @@ dcsystem_registers = {
         4401, INT16, UnitOfElectricCurrent.AMPERE, 10
     ),
     "dcsystem_starter_voltage": RegisterInfo(
-        4402, UINT16, UnitOfElectricPotential.VOLT, 100
+        4402, UINT16, UnitOfElectricPotential.VOLT, 10
     ),
     "dcsystem_temperature": RegisterInfo(4403, INT16, UnitOfTemperature.CELSIUS, 10),
     "dcsystem_history_energyout": RegisterInfo(
